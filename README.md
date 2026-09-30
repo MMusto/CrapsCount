@@ -2,6 +2,8 @@
 
 A mobile-first PWA for learning every craps payout cold, in both standard and crapless craps. Runs in any browser and installs to an iOS/Android home screen as a standalone app. Sister app to [CardCount](https://github.com/MMusto/CardCount).
 
+**Live app: <https://mmusto.github.io/CrapsCount/>** — deployed automatically from `main` via GitHub Actions (`.github/workflows/deploy.yml`).
+
 ## Modes
 
 - **Payout Drill** — flashcard reps. You're shown a bet, its amount, the puck (come-out or point) and the dice. Enter what the dealer pays on a numpad. Instant grading with the dealer's mental math ("$30 ÷ 6 × 7 = $35"), streaks, per-answer timing, and a miss review. Choose which bet families to drill, bet sizes (table min / mid / high roller / mixed), and whether losing or no-action rolls are mixed in (answer "No pay").
@@ -37,7 +39,7 @@ Deploys to GitHub Pages from `main` via `.github/workflows/deploy.yml` (Vite `ba
 
 ## Using on iOS
 
-Open the deployed URL in Safari, then **Share → Add to Home Screen**. It launches fullscreen with its own icon and works offline after the first load.
+Open <https://mmusto.github.io/CrapsCount/> in Safari, then **Share → Add to Home Screen**. It launches fullscreen with its own icon and works offline after the first load.
 
 ## Code layout
 
