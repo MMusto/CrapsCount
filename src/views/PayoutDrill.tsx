@@ -127,7 +127,7 @@ export function PayoutDrill({ cfg, stats, onAnswer }: Props) {
         <div className="field">
           <label>Bet types</label>
           <div className="chips-wrap">
-            {FAMILIES.map((f) => (
+            {FAMILIES.filter((f) => f.key !== 'lay' || cfg.variant === 'standard').map((f) => (
               <button
                 key={f.key}
                 type="button"

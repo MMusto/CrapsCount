@@ -7,7 +7,8 @@ export type Family =
   | 'line'
   | 'odds'
   | 'place'
-  | 'buyLay'
+  | 'buy'
+  | 'lay'
   | 'fieldBig'
   | 'hardways'
   | 'props'
@@ -17,8 +18,9 @@ export type Family =
 export const FAMILIES: { key: Family; label: string; desc: string }[] = [
   { key: 'line', label: 'Line & come', desc: 'Pass, don’t pass, come, don’t come' },
   { key: 'odds', label: 'Free odds', desc: 'Odds behind pass/come and lay odds behind don’ts' },
-  { key: 'place', label: 'Place', desc: 'Place bets on every point number' },
-  { key: 'buyLay', label: 'Buy & lay', desc: 'True odds with the 5% vig' },
+  { key: 'place', label: 'Place', desc: 'Place the 5, 6, 8, 9 — the numbers players actually place' },
+  { key: 'buy', label: 'Buy', desc: 'Buy the outside numbers and the 5/9 — true odds with the 5% vig' },
+  { key: 'lay', label: 'Lay', desc: 'Lay against a number — standard craps only' },
   { key: 'fieldBig', label: 'Field & big 6/8', desc: 'Field doubles and triples, big 6/8' },
   { key: 'hardways', label: 'Hardways', desc: 'Hard 4, 6, 8, 10' },
   { key: 'props', label: 'One-roll props', desc: 'Any 7, any craps, 2, 3, 11, 12, C & E' },
@@ -105,13 +107,15 @@ function randomBet(family: Family, cfg: Config, band: Band): { bet: Bet; point: 
     }
 
     case 'place': {
-      const number = pick(pts)
+      // Realistic action: 6/8 are always placed, 5/9 placed or bought, the rest bought.
+      const number = pick([5, 6, 8, 9])
       return { bet: { kind: 'place', amount: unitAmt('place', number), number }, point: pick(pts) }
     }
 
-    case 'buyLay': {
-      const kind: BetKind = standard && chance(0.5) ? 'lay' : 'buy'
-      const number = pick(pts)
+    case 'buy':
+    case 'lay': {
+      const kind: BetKind = family
+      const number = pick(kind === 'buy' ? pts.filter((n) => n !== 6 && n !== 8) : pts)
       const unit = betUnit(kind, number, cfg)
       const floorK = Math.ceil(20 / unit) // buys and lays start at $20
       const mults: Record<Band, number[]> = {
@@ -164,7 +168,11 @@ export function generateQuestion(
   size: SizeBand,
   includeLosers: boolean,
 ): Question {
-  const family = pick<Family>(families.length ? families : ['place'])
+  // Drops keys saved by older versions ('buyLay') and lays in crapless, which has none.
+  const usable = families.filter(
+    (f) => FAMILIES.some((x) => x.key === f) && (f !== 'lay' || cfg.variant === 'standard'),
+  )
+  const family = pick<Family>(usable.length ? usable : ['place'])
   for (let attempt = 0; attempt < 20; attempt++) {
     const { bet, point } = randomBet(family, cfg, resolveBand(size))
     const rolls = allRolls().map((roll) => ({ roll, outcome: resolveBet(bet, roll, point, cfg) }))
